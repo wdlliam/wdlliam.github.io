@@ -5,12 +5,13 @@
 # 用法：
 #   ./deploy_gh_pages.sh <仓库地址> [分支名]
 # 示例：
-#   ./deploy_gh_pages.sh git@github.com:yourname/menghuan-rpg.git
+#   ./deploy_gh_pages.sh git@github.com:wdlliam/wdlliam.github.io.git main
 #   ./deploy_gh_pages.sh https://github.com/yourname/menghuan-rpg.git gh-pages
 #
 # 说明：
-#   - 只需要本机有 git；脚本会把 index.html / style.css / js/ 推送到目标仓库
-#     的 gh-pages 分支（默认），不会改动你的本地项目结构。
+#   - 只需要本机有 git；脚本会把 index.html / style.css / README.md / js/ 推送到
+#     目标仓库指定分支（默认 main），不会改动你的本地项目结构。
+#   - 用户名站点仓库（username.github.io）请用 main 分支，Pages 源设为 main/root。
 #   - 首次使用前请先在 GitHub 上新建一个空仓库（不要勾选 README）。
 #   - 如果设置了 GITHUB_TOKEN 环境变量，脚本会顺带调用 GitHub API 开启 Pages。
 # ============================================================================
@@ -19,10 +20,10 @@ set -euo pipefail
 # ---------- 参数与基本检查 ----------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"  # 游戏目录（本脚本所在目录）
 REPO_URL="${1:-}"                                           # 第 1 个参数：仓库地址
-BRANCH="${2:-gh-pages}"                                     # 第 2 个参数：Pages 分支，默认 gh-pages
+BRANCH="${2:-main}"                                         # 第 2 个参数：部署分支，默认 main（用户名站点仓库用 main）
 
 if [ -z "$REPO_URL" ]; then                                 # 没传仓库地址则打印用法
-  echo "用法: $0 <仓库地址> [分支名，默认 gh-pages]"
+  echo "用法: $0 <仓库地址> [分支名，默认 main]"
   echo "示例: $0 git@github.com:yourname/menghuan-rpg.git"
   exit 1
 fi
@@ -65,6 +66,7 @@ git checkout -q -b "$BRANCH"                                # 切到目标分支
 
 cp "$SCRIPT_DIR/index.html" "$SCRIPT_DIR/style.css" .       # 复制入口页面与样式
 cp -r "$SCRIPT_DIR/js" .                                    # 复制全部脚本目录
+if [ -f "$SCRIPT_DIR/README.md" ]; then cp "$SCRIPT_DIR/README.md" .; fi  # 有 README 一并部署
 touch .nojekyll                                             # 关闭 GitHub Jekyll 处理，避免下划线文件被忽略
 
 # 若本机未配置 git 身份，则给本次提交用临时身份（不改全局配置）
@@ -80,7 +82,7 @@ git commit -q -m "Deploy 西游问道 to GitHub Pages ($(date '+%Y-%m-%d %H:%M')
 
 # ---------- 推送到远程 ----------
 echo ">>> 正在推送到 $REPO_URL 的 $BRANCH 分支 ..."
-git push -f "$REPO_URL" "HEAD:$BRANCH"                      # 强制推送（gh-pages 为纯部署分支）
+git push -f "$REPO_URL" "HEAD:$BRANCH"                      # 强制推送（部署分支以仓库内容为准，覆盖历史）
 
 # ---------- 可选：自动开启 Pages（需要 GITHUB_TOKEN） ----------
 if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "$OWNER" ] && [ -n "$REPO" ]; then  # 有 token 且能解析出 owner/repo
