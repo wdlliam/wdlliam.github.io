@@ -4,6 +4,14 @@
     --hp:#d9564f; --mp:#4f7dd9; --xp:#7cc46c; /* 血条/蓝条/经验条颜色 */
   }
   *{box-sizing:border-box; margin:0; padding:0;} /* 全局重置：盒模型含边框，清除默认间距 */
+  /* 自定义滚动条：暗色轨道 + 金色滑块，匹配整体主题 */
+  *{scrollbar-width:thin; scrollbar-color:#b08d45 #15151d;} /* Firefox 细滚动条 */
+  *::-webkit-scrollbar{width:10px; height:10px;} /* WebKit 滚动条尺寸 */
+  *::-webkit-scrollbar-track{background:#15151d; border-radius:8px;} /* 轨道深色底 */
+  *::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#d8b45a,#9a7630); border-radius:8px; border:2px solid #15151d;} /* 金色渐变滑块 */
+  *::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#f0d68a,#c8a24a);} /* 悬停提亮 */
+  *::-webkit-scrollbar-corner{background:#15151d;} /* 滚动条交汇角 */
+  *::-webkit-scrollbar-button{display:none; height:0; width:0;} /* 隐藏两端箭头按钮 */
   body{ /* 页面主体 */
     background:radial-gradient(1200px 600px at 50% -100px,#3a2a1a 0%,#1a1a24 55%); /* 顶部暖色径向渐变到深色背景 */
     color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; /* 文字颜色与中文字体 */
