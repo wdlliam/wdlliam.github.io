@@ -2,7 +2,7 @@
 
 一个西游题材的纯前端回合制网页 RPG（HTML + CSS + JavaScript，零依赖、无需构建、可离线游玩）。
 
-🎮 **在线试玩**：<https://wdlliam.github.io/menghuan-rpg/>
+🎮 **在线试玩**：<https://wdlliam.github.io/>
 
 ## 游戏特色
 
@@ -70,10 +70,10 @@ menghuan-rpg/
 更新代码后，在本地执行：
 
 ```bash
-./deploy_gh_pages.sh git@github.com:你的用户名/menghuan-rpg.git
+./deploy_gh_pages.sh git@github.com:wdlliam/wdlliam.github.io.git main
 ```
 
-脚本会把 `index.html`、`style.css`、`js/` 推送到目标仓库的 `gh-pages` 分支；如设置 `GITHUB_TOKEN` 环境变量还会尝试自动开启/更新 Pages。
+脚本会把 `index.html`、`style.css`、`README.md`、`js/` 推送到目标仓库指定分支（默认 `main`）；如设置 `GITHUB_TOKEN` 环境变量还会尝试自动开启/更新 Pages。GitHub Pages 源设置为 `main` 分支根目录即可。
 
 ## 存档说明
 
