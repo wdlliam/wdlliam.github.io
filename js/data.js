@@ -1,6 +1,6 @@
 /* ============================ 数据 ============================ */ // 门派、五行、异常状态、物品、地图、任务、宠物技能、帮派、签到等静态配置
 
-const SECTS = { // 四大门派定义
+const SECTS = { // 五大门派定义（金/水/木/土/火）
   datang:  { name:"大唐官府", color:"#e06c5c", wx:"jin", desc:"物理输出，横扫千军、破釜沉舟（五行属金）", // 大唐：金系物理
              base:{hp:220,mp:80,atk:28,def:16,spd:12,ling:8}, // 初始属性
              grow:{hp:30,mp:12,atk:5,def:3,spd:2,ling:1}, // 每级成长（当前版本主要用基础+加点）
@@ -37,6 +37,15 @@ const SECTS = { // 四大门派定义
                {id:"jl",name:"净莲咒",kind:"mag",power:1.3,cost:14,target:"single",effect:{type:"stun",chance:0.5,turns:1},desc:"法术攻击，50%概率眩晕目标1回合"}, // 附带眩晕
              ],
              ult:{name:"大慈大悲",kind:"heal",power:3.0,target:"ally",desc:"怒气绝技：强力单体治疗"}},
+  huoyun:  { name:"火云洞", color:"#ff8a3d", wx:"huo", desc:"法术爆发，三昧真火、红莲业火（五行属火）", // 火云洞：火系爆发
+             base:{hp:175,mp:150,atk:15,def:11,spd:16,ling:25}, // 初始属性（高灵力高爆发，防御偏低）
+             grow:{hp:22,mp:20,atk:2,def:2,spd:2,ling:5},
+             skills:[
+               {id:"smzh",name:"三昧真火",kind:"mag",power:2.0,cost:12,target:"single",desc:"单体强力火焰法术攻击"}, // 单体高伤火法
+               {id:"hymt",name:"火云漫天",kind:"mag",power:1.45,cost:19,target:"all",desc:"全体火焰法术攻击"}, // 群体火法
+               {id:"yhs",name:"业火焚身",kind:"mag",power:1.25,cost:13,target:"single",effect:{type:"poison",chance:0.65,turns:3},desc:"火焰攻击并 65% 概率灼烧目标 3 回合（每回合损血）"}, // 附带灼烧
+             ],
+             ult:{name:"红莲业火",kind:"mag",power:3.3,target:"single",desc:"怒气绝技：红莲业火焚尽强敌"}}, // 单体超高火法绝技
 };
 
 /* ============================ 五行相克 ============================ */ // 金木土水火循环相克
