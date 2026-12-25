@@ -1,0 +1,86 @@
+  :root{ /* 全局 CSS 变量：统一配色主题 */
+    --bg:#1a1a24; --panel:#262633; --panel2:#2f2f40; --gold:#d8b45a; --gold2:#f0d68a; /* 背景/面板/金色系 */
+    --text:#e8e4d8; --dim:#9a96a6; --red:#e06c5c; --green:#6cc27a; --blue:#6ca8e0; /* 文字/次要文字/红绿蓝语义色 */
+    --hp:#d9564f; --mp:#4f7dd9; --xp:#7cc46c; /* 血条/蓝条/经验条颜色 */
+  }
+  *{box-sizing:border-box; margin:0; padding:0;} /* 全局重置：盒模型含边框，清除默认间距 */
+  body{ /* 页面主体 */
+    background:radial-gradient(1200px 600px at 50% -100px,#3a2a1a 0%,#1a1a24 55%); /* 顶部暖色径向渐变到深色背景 */
+    color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; /* 文字颜色与中文字体 */
+    min-height:100vh; display:flex; justify-content:center; padding:24px 12px; /* 撑满视口、内容水平居中、留边距 */
+  }
+  #app{width:100%; max-width:1080px;} /* 主容器：占满宽度但最大 1080px */
+  header{ /* 顶部标题栏 */
+    display:flex; align-items:center; justify-content:space-between; /* 左右分布、垂直居中 */
+    border-bottom:2px solid var(--gold); padding-bottom:10px; margin-bottom:16px; /* 金色下边框与间距 */
+  }
+  header h1{font-size:24px; color:var(--gold2); letter-spacing:4px;} /* 主标题字号/金色/字间距 */
+  header .sub{color:var(--dim); font-size:12px; letter-spacing:2px;} /* 副标题灰色小字 */
+  .btn{ /* 通用按钮 */
+    display:inline-block; background:var(--panel2); color:var(--text); /* 深色底、浅色字 */
+    border:1px solid #4a4a5e; border-radius:6px; padding:8px 14px; margin:4px; /* 边框、圆角、内边距 */
+    cursor:pointer; font-size:14px; transition:.15s; user-select:none; /* 手型光标、过渡动画、禁止选中文字 */
+  }
+  .btn:hover{background:#3a3a4e; border-color:var(--gold);} /* 悬停提亮并变金边 */
+  .btn:disabled{opacity:.4; cursor:not-allowed;} /* 禁用态半透明、禁止点击 */
+  .btn.gold{background:linear-gradient(#c8a24a,#9a7630); color:#241d08; border-color:#e8cf8a; font-weight:bold;} /* 金色主操作按钮 */
+  .btn.primary{background:#2c4f7a; border-color:#4a7ab8;} /* 蓝色主按钮 */
+  .btn.danger{background:#6a2c28; border-color:#a05a52;} /* 红色危险按钮 */
+  .btn.small{padding:5px 10px; font-size:13px;} /* 小号按钮 */
+  .panel{background:var(--panel); border:1px solid #3a3a4e; border-radius:10px; padding:16px; margin-bottom:14px;} /* 面板卡片 */
+  .panel h2{font-size:16px; color:var(--gold2); margin-bottom:10px; border-left:3px solid var(--gold); padding-left:8px;} /* 面板标题：左侧金条 */
+  .screen{display:none;} /* 所有界面默认隐藏 */
+  .screen.active{display:block;} /* 当前激活界面显示 */
+  .row{display:flex; gap:12px; flex-wrap:wrap;} /* 横向弹性布局，可换行 */
+  .col{flex:1; min-width:240px;} /* 列项等宽、最小 240px */
+  .bar{height:12px; background:#111; border-radius:6px; overflow:hidden; margin:3px 0;} /* 进度条底槽 */
+  .bar>div{height:100%; border-radius:6px; transition:width .3s;} /* 进度条填充，宽度变化有动画 */
+  .hp-bar>div{background:linear-gradient(90deg,#c0392b,#e5746c);} /* 血条红色渐变 */
+  .mp-bar>div{background:linear-gradient(90deg,#2f5aa8,#5a8ad6);} /* 法力条蓝色渐变 */
+  .xp-bar>div{background:linear-gradient(90deg,#3a8a32,#7cc46c);} /* 经验条绿色渐变 */
+  .stat-line{display:flex; justify-content:space-between; font-size:13px; padding:2px 0; border-bottom:1px dashed #333;} /* 属性行：左右对齐、虚线分隔 */
+  .stat-line b{color:var(--gold);} /* 属性数值金色 */
+  .muted{color:var(--dim); font-size:12px;} /* 次要说明文字 */
+  .tag{display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; background:#333; color:var(--gold2); margin-right:6px;} /* 小标签 */
+  .tag.plus{background:#6a4a2a; color:var(--gold2);} /* 强化等级标签 */
+  #log{height:180px; overflow-y:auto; background:#15151d; border:1px solid #333; border-radius:8px; padding:10px; font-size:13px; line-height:1.7;} /* 战斗/系统日志滚动框 */
+  #log .c-dmg{color:#e5746c;} #log .c-heal{color:#7cc46c;} #log .c-info{color:var(--dim);} /* 日志颜色：伤害红/治疗绿/信息灰 */
+  #log .c-gold{color:var(--gold2);} #log .c-sys{color:var(--blue);} /* 日志颜色：奖励金/系统蓝 */
+  .char-card{background:var(--panel2); border-radius:10px; padding:14px;} /* 角色信息卡 */
+  .char-card .name{font-size:18px; color:var(--gold2);} /* 角色名 */
+  .char-card .sect{color:var(--blue); font-size:13px; margin-bottom:8px;} /* 门派 */
+  .enemy{background:var(--panel2); border-radius:10px; padding:12px; text-align:center; min-width:130px;} /* 敌人卡片 */
+  .enemy .nm{font-weight:bold;} /* 敌人名字加粗 */
+  .enemy.sel{outline:2px solid var(--gold);} /* 被选中的敌人金框 */
+  .ally{background:var(--panel2); border-radius:10px; padding:12px; min-width:130px;} /* 队友/召唤兽卡片 */
+  .skill-grid{display:flex; flex-wrap:wrap;} /* 技能按钮网格 */
+  .sect-card{border:1px solid #3a3a4e; border-radius:10px; padding:12px; cursor:pointer;} /* 门派选择卡 */
+  .sect-card:hover{border-color:var(--gold);} /* 悬停金边 */
+  .sect-card.sel{border-color:var(--gold); background:#2c2c3a;} /* 已选门派高亮 */
+  .item-row{display:flex; justify-content:space-between; align-items:center; padding:8px 4px; border-bottom:1px dashed #333;} /* 物品/装备行 */
+  table.tbl{width:100%; border-collapse:collapse; font-size:13px;} /* 通用表格 */
+  table.tbl th,table.tbl td{padding:6px 8px; border-bottom:1px solid #333; text-align:left;} /* 表格单元格 */
+  table.tbl th{color:var(--gold);} /* 表头金色 */
+  .hp-text{font-size:11px; color:#ccc;} /* 血条上的小字 */
+  .pet-card{border:1px solid #3a3a4e; border-radius:10px; padding:12px; min-width:200px; flex:1;} /* 召唤兽卡片 */
+  .pet-card.active{border-color:var(--gold); background:#2c2c3a;} /* 出战的召唤兽高亮 */
+  .quest-row{padding:10px 4px; border-bottom:1px dashed #333;} /* 任务行 */
+  .quest-row .qname{color:var(--gold2); font-weight:bold;} /* 任务名 */
+  .quest-row .qprog{font-size:12px; color:var(--dim);} /* 任务进度/描述 */
+  .quest-done{color:var(--green); font-weight:bold;} /* 已完成文字 */
+  .rare{color:#c58ae0; font-weight:bold;} /* 稀有品质紫色 */
+  /* 战斗动画与飘字 */ /* 战斗表现层样式 */
+  .unit{position:relative;} /* 战斗单位容器，供飘字绝对定位 */
+  @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(1);}100%{opacity:0;transform:translate(-50%,-46px) scale(1.05);}} /* 飘字上浮淡出动画 */
+  .float-text{position:absolute;left:50%;top:-6px;pointer-events:none;font-weight:bold;font-size:16px; /* 飘字基础样式：绝对定位、不挡点击 */
+    text-shadow:0 1px 3px #000;animation:floatUp 1s ease-out forwards;z-index:5;white-space:nowrap;} /* 描边阴影、动画、层级、不换行 */
+  .float-text.dmg{color:#ff8a7a;} /* 伤害飘字红 */
+  .float-text.crit{color:#ffd24a;font-size:21px;} /* 暴击飘字金色加大 */
+  .float-text.heal{color:#8ae08a;} /* 治疗飘字绿 */
+  @keyframes hitShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}} /* 受击左右抖动动画 */
+  .hit-flash{animation:hitShake .3s;filter:brightness(1.9) saturate(1.6);} /* 受击时抖动并提亮饱和 */
+  .rage-bar>div{background:linear-gradient(90deg,#a03030,#ff8040);} /* 怒气条橙红渐变 */
+  .order-strip{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12px;} /* 出手顺序条 */
+  .order-chip{background:#333;border-radius:4px;padding:2px 6px;} /* 顺序条上的小标签 */
+  .order-chip.enemy{border:1px solid #7a3a3a;} /* 敌方单位红边 */
+  .order-chip.ally{border:1px solid #3a6a3a;} /* 我方单位绿边 */

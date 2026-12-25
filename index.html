@@ -1,0 +1,319 @@
+<!DOCTYPE html> <!-- 声明 HTML5 文档 -->
+<html lang="zh-CN"> <!-- 根元素，语言简体中文 -->
+<head> <!-- 文档头 -->
+<meta charset="UTF-8"> <!-- 字符编码 UTF-8 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 移动端视口适配 -->
+<title>西游问道 - 回合制 RPG</title> <!-- 页面标题 -->
+<link rel="stylesheet" href="style.css"> <!-- 引入样式表 -->
+</head> <!-- 结束 head -->
+<body> <!-- 页面主体 -->
+<div id="app"> <!-- 应用主容器 -->
+  <header> <!-- 顶部标题栏 -->
+    <div> <!-- 左侧标题组 -->
+      <h1>西游问道</h1> <!-- 游戏标题 -->
+      <div class="sub">回合制 · 单人 RPG 原型</div> <!-- 副标题 -->
+    </div>
+    <div> <!-- 右侧功能按钮组 -->
+      <button class="btn small" id="mute-btn" onclick="toggleMute()">音效：开</button> <!-- 音效开关 -->
+      <button class="btn small" onclick="renderHof();showScreen('hof')">名人堂</button> <!-- 打开名人堂 -->
+      <button class="btn small" onclick="renderSettings();showScreen('settings')">设置</button> <!-- 打开设置 -->
+      <button class="btn small" onclick="openSaveMenu()">存档管理</button> <!-- 打开存档管理 -->
+      <button class="btn small danger" onclick="resetGame()">新游戏</button> <!-- 重置游戏 -->
+    </div>
+  </header>
+
+  <!-- 标题 / 角色创建 --> <!-- 标题界面：选门派、填名字、进入游戏 -->
+  <div id="screen-title" class="screen active panel">
+    <h2>开始游戏</h2> <!-- 界面标题 -->
+    <p class="muted" style="margin-bottom:12px;">选择一个门派，踏上西游之旅。你将在大地图中探索、遇怪战斗、捕捉召唤兽、升级加点、收集装备、强化装备、完成任务、挑战 Boss。</p> <!-- 玩法引导 -->
+    <div class="row" id="sect-list"></div> <!-- 门派卡片容器（由 JS 渲染） -->
+    <div style="margin-top:14px;">
+      <label>角色名：</label> <!-- 名字标签 -->
+      <input id="name-input" type="text" maxlength="8" value="少侠" style="background:#111;color:var(--text);border:1px solid #444;border-radius:6px;padding:8px;width:200px;"> <!-- 角色名输入框 -->
+      <button class="btn gold" onclick="createGame()">进入游戏</button> <!-- 创建角色按钮 -->
+    </div>
+  </div>
+
+  <!-- 主界面 --> <!-- 主界面：角色卡 + 操作 + 地图 + 日志 -->
+  <div id="screen-main" class="screen">
+    <div class="row">
+      <div class="col" style="max-width:340px;">
+        <div class="char-card" id="char-card"></div> <!-- 角色信息卡 -->
+        <div class="panel" style="margin-top:10px;">
+          <h2>操作</h2> <!-- 操作标题 -->
+          <div id="main-actions"></div> <!-- 操作按钮容器 -->
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel">
+          <h2>大地图</h2> <!-- 地图标题 -->
+          <div id="zone-list" class="row"></div> <!-- 地图按钮容器 -->
+          <div class="muted" id="zone-desc" style="margin-top:8px;"></div> <!-- 地图描述 -->
+        </div>
+        <div class="panel">
+          <h2>日志</h2> <!-- 日志标题 -->
+          <div id="log"></div> <!-- 主日志框 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战斗 --> <!-- 战斗界面 -->
+  <div id="screen-battle" class="screen">
+    <div class="panel">
+      <h2>战斗</h2> <!-- 战斗标题 -->
+      <div id="order-strip" class="order-strip"></div> <!-- 行动顺序条 -->
+      <div class="row" id="battle-field"></div> <!-- 敌我双方单位展示区 -->
+      <div class="row" style="margin-top:12px;">
+        <div class="col">
+          <div class="panel" style="margin:0;">
+            <h2>指令</h2> <!-- 指令标题 -->
+            <div id="battle-actions"></div> <!-- 战斗指令按钮 -->
+            <div id="battle-targets" style="margin-top:8px;"></div> <!-- 技能/道具/目标选择区 -->
+          </div>
+        </div>
+        <div class="col">
+          <div class="panel" style="margin:0;">
+            <h2>战况</h2> <!-- 战况标题 -->
+            <div id="battle-log" style="height:160px;overflow-y:auto;font-size:13px;line-height:1.7;background:#15151d;border:1px solid #333;border-radius:8px;padding:10px;"></div> <!-- 战斗日志 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 背包 --> <!-- 背包界面 -->
+  <div id="screen-bag" class="screen">
+    <div class="panel">
+      <h2>背包与装备</h2> <!-- 标题 -->
+      <div id="bag-content"></div> <!-- 背包内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回主界面 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 商店 --> <!-- 商店界面 -->
+  <div id="screen-shop" class="screen">
+    <div class="panel">
+      <h2>商店</h2> <!-- 标题 -->
+      <div id="shop-content"></div> <!-- 商品列表 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 召唤兽 --> <!-- 召唤兽界面 -->
+  <div id="screen-pets" class="screen">
+    <div class="panel">
+      <h2>召唤兽</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">最多携带 4 只，选择 1 只出战。战斗中召唤兽会自动攻击敌人。</div> <!-- 说明 -->
+      <div class="row" id="pets-content"></div> <!-- 图鉴与宠物卡片 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 强化 --> <!-- 装备强化界面 -->
+  <div id="screen-forge" class="screen">
+    <div class="panel">
+      <h2>装备强化</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">消耗金币与「强化石」提升已装备部位的强化等级（+N）。强化等级越高，成功率越低；失败仅消耗材料，不掉级。</div> <!-- 说明 -->
+      <div id="forge-content"></div> <!-- 强化/洗炼内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 任务 --> <!-- 任务界面 -->
+  <div id="screen-quest" class="screen">
+    <div class="panel">
+      <h2>任务</h2> <!-- 标题 -->
+      <div id="quest-content"></div> <!-- 任务列表 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 技能升级 --> <!-- 技能升级界面 -->
+  <div id="screen-skills" class="screen">
+    <div class="panel">
+      <h2>门派技能</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">消耗技能点与金币升级技能（最高 Lv.5），每级威力 +12%。技能点随等级提升获得。</div> <!-- 说明 -->
+      <div id="skills-content"></div> <!-- 技能列表 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 竞技场 --> <!-- 竞技场界面 -->
+  <div id="screen-arena" class="screen">
+    <div class="panel">
+      <h2>竞技场</h2> <!-- 标题 -->
+      <div id="arena-content"></div> <!-- 竞技场内容 -->
+    </div>
+  </div>
+
+  <!-- 帮派 --> <!-- 帮派界面 -->
+  <div id="screen-guild" class="screen">
+    <div class="panel">
+      <h2>帮派</h2> <!-- 标题 -->
+      <div id="guild-content"></div> <!-- 帮派内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 每日签到 --> <!-- 签到界面 -->
+  <div id="screen-sign" class="screen">
+    <div class="panel">
+      <h2>每日签到</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">每天可签到一次，连续签到奖励逐日递增，7 天一轮；中断后从第 1 天重新累计。</div> <!-- 说明 -->
+      <div id="sign-content"></div> <!-- 签到内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 押镖 --> <!-- 押镖界面 -->
+  <div id="screen-escort" class="screen">
+    <div class="panel">
+      <h2>押镖</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">交付押金接镖，途中会遭遇劫道贼人，全部击退即可获得数倍报酬；失败则押金尽失。每日限 3 趟。</div> <!-- 说明 -->
+      <div id="escort-content"></div> <!-- 押镖内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 挖宝 --> <!-- 挖宝界面 -->
+  <div id="screen-dig" class="screen">
+    <div class="panel">
+      <h2>挖宝</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">消耗 1 张藏宝图挖宝一次：可能挖到金币、材料、兽诀，也可能惊动宝穴守卫（击败有厚赏）。藏宝图可在商店购买或打怪掉落。</div> <!-- 说明 -->
+      <div id="dig-content"></div> <!-- 挖宝内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 世界 Boss --> <!-- 世界 Boss 界面 -->
+  <div id="screen-boss" class="screen">
+    <div class="panel">
+      <h2>世界 Boss</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">每日刷新的绝世魔王，气血在多次挑战之间保留，击杀后获得丰厚奖励（次日重新刷新）。</div> <!-- 说明 -->
+      <div id="boss-content"></div> <!-- Boss 内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 坐骑 --> <!-- 坐骑界面 -->
+  <div id="screen-mount" class="screen">
+    <div class="panel">
+      <h2>坐骑</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">坐骑提供常驻属性加成，只可骑乘一匹。</div> <!-- 说明 -->
+      <div id="mount-content"></div> <!-- 坐骑内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 姻缘 --> <!-- 姻缘界面 -->
+  <div id="screen-marry" class="screen">
+    <div class="panel">
+      <h2>姻缘</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">结婚或结拜可获得常驻属性加成，每日还可双修/论道领取奖励（均需消耗同心结×1）。</div> <!-- 说明 -->
+      <div id="marry-content"></div> <!-- 姻缘内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 秘境试炼 --> <!-- 秘境界面 -->
+  <div id="screen-dungeon" class="screen">
+    <div class="panel">
+      <h2>秘境试炼</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">连闯五层秘境，层数越深敌人越强，第五层有秘境守卫坐镇。通关得高级兽诀，中途失败则前功尽弃。每日限 2 次。</div> <!-- 说明 -->
+      <div id="dungeon-content"></div> <!-- 秘境内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 渡劫飞升 --> <!-- 飞升界面 -->
+  <div id="screen-ascend" class="screen">
+    <div class="panel">
+      <h2>渡劫飞升</h2> <!-- 标题 -->
+      <div id="ascend-content"></div> <!-- 飞升内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 存档管理 --> <!-- 存档界面 -->
+  <div id="screen-save" class="screen">
+    <div class="panel">
+      <h2>存档管理</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">支持 3 个存档位，可导出 / 导入存档（JSON）。导入后需手动读取才会生效。存入前会自动备份旧档，可一键恢复。</div> <!-- 说明 -->
+      <div id="save-content"></div> <!-- 存档列表 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 --> <!-- 设置界面 -->
+  <div id="screen-settings" class="screen">
+    <div class="panel">
+      <h2>设置</h2> <!-- 标题 -->
+      <div id="settings-content"></div> <!-- 设置内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 名人堂 --> <!-- 名人堂界面 -->
+  <div id="screen-hof" class="screen">
+    <div class="panel">
+      <h2>名人堂</h2> <!-- 标题 -->
+      <div class="muted" style="margin-bottom:10px;">本地记录的历史最佳战绩（跨存档位共享，按角色名记名）。</div> <!-- 说明 -->
+      <div id="hof-content"></div> <!-- 排行榜内容 -->
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/audio.js"></script> <!-- 音效系统 -->
+<script src="js/data.js"></script> <!-- 静态数据 -->
+<script src="js/state.js"></script> <!-- 状态与工具 -->
+<script src="js/ui.js"></script> <!-- 界面逻辑 -->
+<script src="js/battle.js"></script> <!-- 战斗系统 -->
+<script src="js/shop.js"></script> <!-- 背包/商店 -->
+<script src="js/arena.js"></script> <!-- 竞技场/宠物相关 -->
+<script src="js/pets.js"></script> <!-- 宠物管理 -->
+<script src="js/forge.js"></script> <!-- 装备强化 -->
+<script src="js/quests.js"></script> <!-- 任务与签到 -->
+<script src="js/social.js"></script> <!-- 帮派/押镖/挖宝/世界Boss/坐骑/姻缘 -->
+<script src="js/dungeon.js"></script> <!-- 秘境/飞升 -->
+<script src="js/system.js"></script> <!-- 设置/名人堂/存档 -->
+<script src="js/main.js"></script> <!-- 启动入口 -->
+</body> <!-- 结束 body -->
+</html> <!-- 结束 html -->
