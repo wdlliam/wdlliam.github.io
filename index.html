@@ -90,7 +90,7 @@
       <h2>背包与装备</h2> <!-- 标题 -->
       <div id="bag-content"></div> <!-- 背包内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回主界面 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回主界面 -->
       </div>
     </div>
   </div>
@@ -101,7 +101,7 @@
       <h2>商店</h2> <!-- 标题 -->
       <div id="shop-content"></div> <!-- 商品列表 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -113,7 +113,7 @@
       <div class="muted" style="margin-bottom:10px;">最多携带 4 只，选择 1 只出战。战斗中召唤兽会自动攻击敌人。</div> <!-- 说明 -->
       <div class="row" id="pets-content"></div> <!-- 图鉴与宠物卡片 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -125,7 +125,7 @@
       <div class="muted" style="margin-bottom:10px;">消耗金币与「强化石」提升已装备部位的强化等级（+N）。强化等级越高，成功率越低；失败仅消耗材料，不掉级。</div> <!-- 说明 -->
       <div id="forge-content"></div> <!-- 强化/洗炼内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -136,7 +136,7 @@
       <h2>任务</h2> <!-- 标题 -->
       <div id="quest-content"></div> <!-- 任务列表 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -148,7 +148,7 @@
       <div class="muted" style="margin-bottom:10px;">消耗技能点与金币升级技能（最高 Lv.5），每级威力 +12%。技能点随等级提升获得。</div> <!-- 说明 -->
       <div id="skills-content"></div> <!-- 技能列表 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -167,7 +167,7 @@
       <h2>帮派</h2> <!-- 标题 -->
       <div id="guild-content"></div> <!-- 帮派内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -179,7 +179,7 @@
       <div class="muted" style="margin-bottom:10px;">每天可签到一次，连续签到奖励逐日递增，7 天一轮；中断后从第 1 天重新累计。</div> <!-- 说明 -->
       <div id="sign-content"></div> <!-- 签到内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -191,7 +191,7 @@
       <div class="muted" style="margin-bottom:10px;">交付押金接镖，途中会遭遇劫道贼人，全部击退即可获得数倍报酬；失败则押金尽失。每日限 3 趟。</div> <!-- 说明 -->
       <div id="escort-content"></div> <!-- 押镖内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -203,7 +203,7 @@
       <div class="muted" style="margin-bottom:10px;">消耗 1 张藏宝图挖宝一次：可能挖到金币、材料、兽诀，也可能惊动宝穴守卫（击败有厚赏）。藏宝图可在商店购买或打怪掉落。</div> <!-- 说明 -->
       <div id="dig-content"></div> <!-- 挖宝内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -215,7 +215,7 @@
       <div class="muted" style="margin-bottom:10px;">每日刷新的绝世魔王，气血在多次挑战之间保留，击杀后获得丰厚奖励（次日重新刷新）。</div> <!-- 说明 -->
       <div id="boss-content"></div> <!-- Boss 内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -227,7 +227,7 @@
       <div class="muted" style="margin-bottom:10px;">坐骑提供常驻属性加成，只可骑乘一匹。</div> <!-- 说明 -->
       <div id="mount-content"></div> <!-- 坐骑内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -239,7 +239,7 @@
       <div class="muted" style="margin-bottom:10px;">结婚或结拜可获得常驻属性加成，每日还可双修/论道领取奖励（均需消耗同心结×1）。</div> <!-- 说明 -->
       <div id="marry-content"></div> <!-- 姻缘内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -251,7 +251,7 @@
       <div class="muted" style="margin-bottom:10px;">连闯五层秘境，层数越深敌人越强，第五层有秘境守卫坐镇。通关得高级兽诀，中途失败则前功尽弃。每日限 2 次。</div> <!-- 说明 -->
       <div id="dungeon-content"></div> <!-- 秘境内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -262,7 +262,7 @@
       <h2>渡劫飞升</h2> <!-- 标题 -->
       <div id="ascend-content"></div> <!-- 飞升内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -274,7 +274,7 @@
       <div class="muted" style="margin-bottom:10px;">支持 3 个存档位，可导出 / 导入存档（JSON）。导入后需手动读取才会生效。存入前会自动备份旧档，可一键恢复。</div> <!-- 说明 -->
       <div id="save-content"></div> <!-- 存档列表 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -285,7 +285,7 @@
       <h2>设置</h2> <!-- 标题 -->
       <div id="settings-content"></div> <!-- 设置内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
@@ -297,7 +297,7 @@
       <div class="muted" style="margin-bottom:10px;">本地记录的历史最佳战绩（跨存档位共享，按角色名记名）。</div> <!-- 说明 -->
       <div id="hof-content"></div> <!-- 排行榜内容 -->
       <div style="margin-top:12px;">
-        <button class="btn" onclick="showScreen('main')">返回</button> <!-- 返回 -->
+        <button class="btn" onclick="backToMain()">返回</button> <!-- 返回 -->
       </div>
     </div>
   </div>
