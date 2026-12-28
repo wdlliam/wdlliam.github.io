@@ -173,3 +173,8 @@ function showScreen(id){ // 切换当前显示的界面
   const el = $(id) || $("screen-"+id); // 兼容直接传 ID 或传 screen- 前缀
   if(el) el.classList.add("active"); // 显示目标界面
 }
+
+function backToMain(){ // 返回按钮/ESC 统一入口：有角色则刷新并回主界面，无角色（标题阶段）回到标题页
+  if(G.player){ renderMain(); showScreen("main"); } // 游戏进行中：重绘主界面再显示
+  else { showScreen("title"); } // 尚未创建角色：回标题/门派选择界面
+}
