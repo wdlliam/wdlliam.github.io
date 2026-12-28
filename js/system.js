@@ -113,7 +113,7 @@ document.addEventListener("keydown", (ev)=>{ // 键盘按下事件
   if(ev.key === "Escape"){ // 非战斗按 Esc 返回主界面
     const active = document.querySelector(".screen.active"); // 当前激活界面
     if(active && !["screen-main","screen-title","screen-battle"].includes(active.id)){ // 非主界面/标题/战斗
-      showScreen("main"); renderMain(); // 返回主界面
+      backToMain(); // 有角色回主界面，无角色回标题页
     }
   }
 });
