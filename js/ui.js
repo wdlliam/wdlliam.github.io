@@ -76,27 +76,42 @@ function renderMain(){ // 渲染主界面（角色面板 + 操作按钮 + 地图
 
   const qAvail = QUESTS.filter(q=>{ const st=p.quests[q.id]; return !st || (!st.claimed); }).length; // 未领取任务数量
 
-  // 主操作按钮区
+  // 主操作按钮区（按 探索 / 养成 / 玩法 分组，两列网格排布）
   $("main-actions").innerHTML = `
-    <button class="btn primary" onclick="explore()">探索当前地图</button>
-    <button class="btn" onclick="rest()">打坐休息（回满）</button>
-    <button class="btn" onclick="renderBag();showScreen('bag')">背包 / 装备</button>
-    <button class="btn" onclick="renderShop();showScreen('shop')">商店</button>
-    <button class="btn" onclick="renderForge();showScreen('forge')">强化</button>
-    <button class="btn" onclick="renderPets();showScreen('pets')">召唤兽（${p.pets.length}/4）</button>
-    <button class="btn" onclick="renderQuests();showScreen('quest')">任务（${qAvail}）${QUESTS.some(q=>{ const st=p.quests[q.id]; return st && !st.claimed && st.cur>=q.need; }) ? ' <span style="color:#e06060">●</span>' : ""}</button>
-    <button class="btn" onclick="renderArena();showScreen('arena')">竞技场</button>
-    <button class="btn" onclick="renderGuild();showScreen('guild')">帮派${p.guild && p.guild.id ? "" : "（未加入）"}</button>
-    <button class="btn" onclick="renderSign();showScreen('sign')">每日签到${signAvailable() ? ' <span style="color:#e06060">●</span>' : ""}</button>
-    <button class="btn" onclick="renderEscort();showScreen('escort')">押镖</button>
-    <button class="btn" onclick="renderDig();showScreen('dig')">挖宝（${countItem("cbt")}图）</button>
-    <button class="btn" onclick="renderBoss();showScreen('boss')">世界Boss${wbossAlive() ? ' <span style="color:#e06060">●</span>' : ""}</button>
-    <button class="btn" onclick="renderMount();showScreen('mount')">坐骑${p.mounts && p.mounts.active ? "（"+MOUNTS.find(m=>m.id===p.mounts.active).name+"）" : ""}</button>
-    <button class="btn" onclick="renderMarry();showScreen('marry')">姻缘${marryDailyAvail() ? ' <span style="color:#e06060">●</span>' : ""}</button>
-    <button class="btn" onclick="renderDungeon();showScreen('dungeon')">秘境试炼</button>
-    <button class="btn" onclick="renderAscend();showScreen('ascend')">渡劫飞升${p.asc && p.asc.count ? `（${p.asc.count}次）` : ""}${ascEligible() ? ' <span style="color:#e06060">●</span>' : ""}</button>
-    <button class="btn" onclick="renderSkills();showScreen('skills')">技能（${p.skillPts||0}点）</button>
-    <button class="btn" onclick="renderAlloc()">加点</button>
+    <div class="action-group">
+      <div class="group-title">探索</div>
+      <div class="action-grid">
+        <button class="btn primary span2" onclick="explore()">探索当前地图</button>
+        <button class="btn span2" onclick="rest()">打坐休息（回满）</button>
+      </div>
+    </div>
+    <div class="action-group">
+      <div class="group-title">养成</div>
+      <div class="action-grid">
+        <button class="btn" onclick="renderBag();showScreen('bag')">背包 / 装备</button>
+        <button class="btn" onclick="renderShop();showScreen('shop')">商店</button>
+        <button class="btn" onclick="renderForge();showScreen('forge')">强化</button>
+        <button class="btn" onclick="renderSkills();showScreen('skills')">技能（${p.skillPts||0}点）</button>
+        <button class="btn" onclick="renderAlloc()">加点</button>
+      </div>
+    </div>
+    <div class="action-group">
+      <div class="group-title">玩法</div>
+      <div class="action-grid">
+        <button class="btn" onclick="renderPets();showScreen('pets')">召唤兽（${p.pets.length}/4）</button>
+        <button class="btn" onclick="renderQuests();showScreen('quest')">任务（${qAvail}）${QUESTS.some(q=>{ const st=p.quests[q.id]; return st && !st.claimed && st.cur>=q.need; }) ? ' <span style="color:#e06060">●</span>' : ""}</button>
+        <button class="btn" onclick="renderSign();showScreen('sign')">每日签到${signAvailable() ? ' <span style="color:#e06060">●</span>' : ""}</button>
+        <button class="btn" onclick="renderArena();showScreen('arena')">竞技场</button>
+        <button class="btn" onclick="renderGuild();showScreen('guild')">帮派${p.guild && p.guild.id ? "" : "（未加入）"}</button>
+        <button class="btn" onclick="renderEscort();showScreen('escort')">押镖</button>
+        <button class="btn" onclick="renderDig();showScreen('dig')">挖宝（${countItem("cbt")}图）</button>
+        <button class="btn" onclick="renderBoss();showScreen('boss')">世界Boss${wbossAlive() ? ' <span style="color:#e06060">●</span>' : ""}</button>
+        <button class="btn" onclick="renderMount();showScreen('mount')">坐骑${p.mounts && p.mounts.active ? "（"+MOUNTS.find(m=>m.id===p.mounts.active).name+"）" : ""}</button>
+        <button class="btn" onclick="renderMarry();showScreen('marry')">姻缘${marryDailyAvail() ? ' <span style="color:#e06060">●</span>' : ""}</button>
+        <button class="btn" onclick="renderDungeon();showScreen('dungeon')">秘境试炼</button>
+        <button class="btn" onclick="renderAscend();showScreen('ascend')">渡劫飞升${p.asc && p.asc.count ? `（${p.asc.count}次）` : ""}${ascEligible() ? ' <span style="color:#e06060">●</span>' : ""}</button>
+      </div>
+    </div>
   `;
 
   // 地图 // 渲染地图选择按钮
