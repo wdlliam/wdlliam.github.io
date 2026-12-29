@@ -59,8 +59,8 @@ function autoPick(){ // AI 自动选择本回合行动
   const focus = alive.length ? B.enemies.indexOf(weakest(alive)) : null; // 集火目标索引
   const ult = SECTS[p.sect].ult; // 门派绝技
   if(bu && bu.rage >= 100 && ult){ // 怒气满
-    if(ult.target === "ally") return { kind:"ult", targetIdx:B.team.indexOf(hurtAlly) }; // 治疗型绝技给残血队友
-    return { kind:"ult", targetIdx:focus }; // 伤害型绝技打集火目标
+    if(ult.target === "ally") return { kind:"ult", skill:ult, targetIdx:B.team.indexOf(hurtAlly) }; // 治疗型绝技给残血队友（必须带 skill）
+    return { kind:"ult", skill:ult, targetIdx:focus }; // 伤害型绝技打集火目标（必须带 skill）
   }
   const dmg = skills.filter(sk=>(sk.kind==="phys"||sk.kind==="mag") && bu && bu.mp>=sk.cost); // 可用伤害技能
   if(dmg.length){ const sk = pick(dmg); return { kind:"skill", skill:sk, targetIdx:sk.target==="ally"?null:focus }; } // 随机放一个伤害技能
@@ -382,6 +382,8 @@ function resolveSkill(p, sk){ // 执行玩家技能
 
 // 怒气绝技：消耗全部怒气，造成巨额伤害/治疗 // 绝技结算
 function resolveUlt(p, ult){
+  ult = ult || SECTS[G.player.sect].ult; // 兜底：未传绝技时取当前门派绝技
+  if(!ult) return; // 无绝技定义则直接返回
   const e = effStats(G.player); // 玩家最终属性
   p.rage = 0; // 清空怒气
   sfx("skill"); sfx("win"); // 技能 + 胜利音效
