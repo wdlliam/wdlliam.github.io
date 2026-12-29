@@ -178,3 +178,13 @@ function backToMain(){ // 返回按钮/ESC 统一入口：有角色则刷新并�
   if(G.player){ renderMain(); showScreen("main"); } // 游戏进行中：重绘主界面再显示
   else { showScreen("title"); } // 尚未创建角色：回标题/门派选择界面
 }
+
+let _toastTimer = null; // 顶部提示条定时器
+function toast(msg, cls){ // 屏幕顶部临时提示（2.6 秒后消失），用于战斗胜负等强反馈
+  const el = document.getElementById("toast"); // 提示条元素
+  if(!el) return; // 元素不存在则忽略
+  el.textContent = msg; // 设置文字
+  el.className = "show " + (cls || ""); // 显示并附加样式（win/lose/info）
+  clearTimeout(_toastTimer); // 清除上一个定时器
+  _toastTimer = setTimeout(()=>{ el.className = cls || ""; }, 2600); // 2.6 秒后淡出
+}
