@@ -64,7 +64,7 @@ function renderBag(){ // 渲染背包/装备界面
     return `<div class="item-row"><span>${rare}${def.name} ×${it.qty}${afTag} <span class="muted">${def.desc}</span></span><span>${act}</span></div>`; // 物品行
   }).join("");
   box.innerHTML = `<h3 style="color:var(--gold);margin:8px 0;">已装备</h3>` + eq.join("") + // 已装备区
-    `<h3 style="color:var(--gold);margin:8px 0;">背包 <button class="btn small" style="float:right;" onclick="sellMaterials()">一键出售材料</button></h3>` + (rows || `<div class="muted">空</div>`); // 背包区
+    `<div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0;"><h3 style="color:var(--gold);margin:0;">背包</h3><button class="btn small" onclick="sellMaterials()">一键出售材料</button></div>` + (rows || `<div class="muted">空</div>`); // 背包区（标题与按钮用 flex 两端对齐，避免 float 溢出影响首行）
 }
 
 // 一键出售所有非稀有材料（半价回收） // 批量出售材料
