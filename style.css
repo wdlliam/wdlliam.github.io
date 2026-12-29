@@ -19,8 +19,11 @@
   }
   #app{width:100%; max-width:1200px;} /* 主容器：占满宽度但最大 1200px */
   header{ /* 顶部标题栏 */
+    position:sticky; top:0; z-index:100; /* 滚动时固定吸顶，层级高于内容 */
     display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; /* 左右分布、垂直居中、窄屏可换行 */
-    border-bottom:2px solid var(--gold); padding-bottom:10px; margin-bottom:16px; /* 金色下边框与间距 */
+    border-bottom:2px solid var(--gold); padding:8px 4px 10px; margin:0 -4px 16px; /* 金色下边框与间距（负边距让背景铺满） */
+    background:rgba(26,26,36,.93); backdrop-filter:blur(8px); /* 半透明深色底 + 毛玻璃，滚动内容不透出 */
+    border-radius:0 0 10px 10px; box-shadow:0 6px 18px rgba(0,0,0,.28); /* 底部圆角与投影，吸顶时更有层次 */
   }
   header h1{font-size:24px; color:var(--gold2); letter-spacing:4px;} /* 主标题字号/金色/字间距 */
   header .sub{color:var(--dim); font-size:12px; letter-spacing:2px;} /* 副标题灰色小字 */
