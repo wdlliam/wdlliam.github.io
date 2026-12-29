@@ -118,6 +118,7 @@ function scaleMonster(m){ // 按玩家等级缩放怪物属性
 }
 
 function startBattle(zone){ // 开始一场战斗
+  if(typeof cancelRest === "function") cancelRest(); // 进入战斗时取消打坐恢复
   const p = G.player; // 当前玩家
   const e = effStats(p); // 玩家最终属性
   const n = zone.boss ? 1 : (Math.random()<0.35 ? 1 : (Math.random()<0.5 ? 2 : 3)); // 敌人数量：Boss 1 个，普通随机 1~3 个
