@@ -1,6 +1,8 @@
 /* ============================ 界面 ============================ */ // 门派选择、主界面、属性加点、技能升级、探索等界面逻辑
 
 let selectedSect = "datang"; // 当前选中的门派 ID（默认大唐官府）
+let _restState = null; // 打坐恢复状态（恢复中非空）
+let _restTimer = null; // 打坐恢复定时器
 function renderSectList(){ // 渲染开局门派选择列表
   const box = $("sect-list"); // 容器
   box.innerHTML = ""; // 清空
@@ -82,7 +84,7 @@ function renderMain(){ // 渲染主界面（角色面板 + 操作按钮 + 地图
       <div class="group-title">探索</div>
       <div class="action-grid">
         <button class="btn primary span2" onclick="explore()">探索当前地图</button>
-        <button class="btn span2" onclick="rest()">打坐休息（回满）</button>
+        <button class="btn span2" ${_restState ? "disabled" : ""} onclick="rest()">${_restState ? "打坐恢复中……" : "打坐休息（回满）"}</button>
       </div>
     </div>
     <div class="action-group">
@@ -208,12 +210,60 @@ function explore(){ // 探索当前地图（随机遇怪/捡钱/空手）
   }
 }
 
-function rest(){ // 打坐休息，回满全队状态
+const REST_DURATION = 4000; // 打坐恢复总时长（毫秒）
+
+function updateRestUI(k){ // 更新打坐恢复进度条与文字（k: 0~1）
+  const fill = $("rest-fill"); // 进度条填充
+  const txt = $("rest-text"); // 进度文字
+  const pct = Math.round(k * 100); // 百分比
+  if(fill) fill.style.width = pct + "%"; // 更新进度条宽度
+  if(txt) txt.textContent = k >= 1 ? "运功完毕，状态已回满！" : `正在运功疗伤…… ${pct}%`; // 更新文字
+}
+
+function cancelRest(){ // 取消打坐恢复（进入战斗/离开主界面时调用）
+  if(_restTimer){ clearInterval(_restTimer); _restTimer = null; } // 停止定时器
+  _restState = null; // 清空恢复状态
+  const panel = $("rest-panel"); // 恢复面板
+  if(panel) panel.style.display = "none"; // 隐藏面板
+  updateRestUI(0); // 重置进度条
+}
+
+function rest(){ // 打坐休息：显示进度条，随时间慢慢恢复全队气血法力
   const p = G.player; // 当前玩家
+  if(!p || _restState) return; // 无角色或已在恢复中则忽略
   const e = effStats(p); // 当前属性上限
-  p.hp = e.hp; p.mp = e.mp; // 玩家回满血蓝
-  p.pets.forEach(pt=>pt.hp = pt.mhp); // 所有宠物回满血
+  const petsFull = p.pets.every(pt => pt.hp >= pt.mhp); // 宠物是否已满血
+  if(p.hp >= e.hp && p.mp >= e.mp && petsFull){ // 已经满状态
+    log(`<span class="c-info">你的状态已满，无需打坐。</span>`); // 提示
+    return; // 结束
+  }
+  _restState = { t0: Date.now(), dur: REST_DURATION, hp: p.hp, mp: p.mp, pets: p.pets.map(pt => pt.hp) }; // 记录起始状态
   sfx("heal"); // 治疗音效
-  log(`<span class="c-heal">你打坐休息，全队气血与法力恢复满了。</span>`); // 日志
-  renderMain(); // 刷新主界面
+  log(`<span class="c-heal">你盘膝打坐，开始运功恢复……</span>`); // 日志
+  const panel = $("rest-panel"); // 恢复面板
+  if(panel) panel.style.display = ""; // 显示进度面板
+  updateRestUI(0); // 初始化进度条
+  renderMain(); // 刷新主界面（打坐按钮置灰）
+  _restTimer = setInterval(() => { // 每 100ms 推进恢复进度
+    if(!G.player || !_restState){ cancelRest(); return; } // 状态丢失则清理
+    const k = Math.min(1, (Date.now() - _restState.t0) / _restState.dur); // 进度 0~1
+    const pp = G.player; // 当前玩家
+    const st = _restState; // 起始状态
+    pp.hp = Math.round(st.hp + (e.hp - st.hp) * k); // 气血按进度线性恢复
+    pp.mp = Math.round(st.mp + (e.mp - st.mp) * k); // 法力按进度线性恢复
+    pp.pets.forEach((pt, i) => { if(i < st.pets.length) pt.hp = Math.round(st.pets[i] + (pt.mhp - st.pets[i]) * k); }); // 宠物气血按进度恢复
+    updateRestUI(k); // 更新进度条
+    renderMain(); // 刷新主界面数值
+    if(k >= 1){ // 恢复完成
+      clearInterval(_restTimer); _restTimer = null; // 停止定时器
+      _restState = null; // 结束恢复状态
+      updateRestUI(1); // 进度条停在 100%
+      autosave(); // 自动存档
+      log(`<span class="c-heal">打坐完毕，全队气血与法力恢复满了。</span>`); // 日志
+      renderMain(); // 刷新主界面
+      setTimeout(() => { // 1 秒后隐藏进度面板
+        if(!_restState){ const pn = $("rest-panel"); if(pn) pn.style.display = "none"; updateRestUI(0); } // 仅在没有新恢复时隐藏
+      }, 1000);
+    }
+  }, 100);
 }
