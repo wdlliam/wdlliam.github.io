@@ -48,7 +48,11 @@ function renderBag(){ // 渲染背包/装备界面
     const rare = def.rare ? `<span class="rare">[稀有]</span> ` : ""; // 稀有标记
     let act; // 操作按钮 HTML
     if(def.kind==="equip"){ // 普通装备
-      act = `<button class="btn small" onclick="equip(${i})">装备</button>`;
+      const curId = p.equip[def.slot]; // 当前该槽位已装备的 ID
+      const curAf = (p.equipAffix && p.equipAffix[def.slot]) || null; // 当前装备词条
+      const sameId = curId === it.id; // 与已装备是同款
+      const sameAll = sameId && curAf === (it.affix || null); // 同款且词条也一致
+      act = sameAll ? `<span class="muted">已装备</span>` : `<button class="btn small" onclick="equip(${i})">${sameId ? "替换" : "装备"}</button>`; // 完全同款标“已装备”，同款不同词条标“替换”
     } else if(def.kind==="petequip"){ // 召唤兽装备
       act = `<button class="btn small" onclick="equipPetGear(${i})">给宠装备</button>`;
     } else if(def.kind==="book"){ // 兽诀/技能书
@@ -93,8 +97,14 @@ function equip(idx){ // 装备背包中第 idx 件物品
   const p = G.player; // 当前玩家
   const it = p.items[idx]; // 该物品条目
   const def = ITEMS[it.id]; // 装备定义
+  if(!p.equipAffix) p.equipAffix = {weapon:null, armor:null, boots:null}; // 旧存档兜底补词条字段
   const cur = p.equip[def.slot]; // 原装备 ID
-  const curAffix = p.equipAffix[def.slot]; // 原装备词条
+  const curAffix = p.equipAffix[def.slot] || null; // 原装备词条
+  if(cur === it.id && curAffix === (it.affix || null)){ // 同款同词条：已是当前装备，避免无意义互换
+    log(`<span class="c-info">${def.name} 已经装备，无需更换。</span>`); // 提示
+    sfx("error"); // 提示音
+    return; // 不改变装备与背包
+  }
   p.equip[def.slot] = it.id; // 穿上新装备
   p.equipAffix[def.slot] = it.affix || null; // 记录新装备词条
   p.plus[def.slot] = 0; // 换装后强化等级重置
