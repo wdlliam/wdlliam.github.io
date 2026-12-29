@@ -40,6 +40,11 @@
     <div class="main-grid">
       <div class="main-left">
         <div class="char-card" id="char-card"></div> <!-- 角色信息卡 -->
+        <div class="panel rest-panel" id="rest-panel" style="display:none;"> <!-- 打坐恢复进度面板 -->
+          <h2>打坐恢复</h2> <!-- 标题 -->
+          <div class="muted" id="rest-text">正在运功疗伤…… 0%</div> <!-- 恢复进度文字 -->
+          <div class="bar rest-bar"><div id="rest-fill" style="width:0%"></div></div> <!-- 恢复进度条 -->
+        </div>
         <div class="panel">
           <h2>大地图</h2> <!-- 地图标题 -->
           <div id="zone-list" class="row"></div> <!-- 地图按钮容器 -->
