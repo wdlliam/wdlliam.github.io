@@ -622,6 +622,9 @@ function endBattle(win, captured, fled){ // 战斗结束统一结算
   const pu = B.team.find(u=>u.isPlayer); // 玩家战斗单位
   const pt = B.team.find(u=>u.isPet); // 宠物战斗单位
   const pet = activePet(); // 出战宠物对象
+  let gainExp = 0, gainGold = 0; // 本场获得的经验/金币（用于回主界面后的结果提示）
+  toast(fled ? "已逃离战斗" : (win ? (captured ? "捕捉成功！" : "战斗胜利！") : "战斗失败……"),
+        fled ? "info" : (win ? "win" : "lose")); // 顶部结果提示条（自动/手动战斗都清晰可见）
   if(fled){ // 逃跑
     if(pu){ p.hp = pu.hp; p.mp = pu.mp; } // 同步玩家血蓝
     if(pt && pet){ pet.hp = pt.hp; } // 同步宠物血量
@@ -632,6 +635,7 @@ function endBattle(win, captured, fled){ // 战斗结束统一结算
       const exp = B.enemies.reduce((s,u)=>s+u.exp,0); // 总经验
       const gold = B.enemies.reduce((s,u)=>s+u.gold,0); // 总金币
       p.exp += exp; p.gold += gold; // 发放
+      gainExp = exp; gainGold = gold; // 记录奖励，供主日志显示
       sfx("win"); // 胜利音效
       blog(`<span class="c-gold">战斗胜利！获得 ${exp} 经验、${gold} 金币。</span>`); // 日志
       const isBoss = B.enemies.some(u=>u.boss); // 是否 Boss 战
@@ -809,7 +813,10 @@ function endBattle(win, captured, fled){ // 战斗结束统一结算
 
   renderMain(); // 普通战斗：刷新主界面
   showScreen("main"); // 回主界面
-  log(`<span class="c-info">战斗结束，返回地图。</span>`); // 日志
+  if(fled) log(`<span class="c-info">你逃离了战斗，返回地图。</span>`); // 逃跑结果写入主日志
+  else if(win && captured) log(`<span class="c-gold">捕捉成功，返回地图。</span>`); // 捕捉成功写入主日志
+  else if(win) log(`<span class="c-gold">战斗胜利！获得 ${gainExp} 经验、${gainGold} 金币。</span>`); // 胜利结果与奖励写入主日志
+  else log(`<span class="c-dmg">战斗失败，你被击败了……</span>`); // 失败结果写入主日志
   B = null; // 清空战斗
 }
 
