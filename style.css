@@ -97,6 +97,9 @@
   #name-input{background:#111; color:var(--text); border:1px solid #444; border-radius:6px; padding:8px 10px; width:200px;} /* 角色名输入框 */
   #name-input:focus{outline:none; border-color:var(--gold);} /* 输入框聚焦金边 */
   .item-row{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px dashed #333;} /* 物品/装备行 */
+  .item-row > span:first-child{flex:1 1 auto; min-width:0;} /* 左侧文本占满剩余空间，可自动换行 */
+  .item-row > span:last-child{flex:0 0 auto; display:flex; align-items:center; gap:6px; white-space:nowrap;} /* 右侧按钮列固定宽度、垂直居中、不换行 */
+  .item-row .btn{margin:0;} /* 去掉按钮默认外边距，避免行高被撑高、垂直偏移 */
   table.tbl{width:100%; border-collapse:collapse; font-size:13px;} /* 通用表格 */
   table.tbl th,table.tbl td{padding:6px 8px; border-bottom:1px solid #333; text-align:left;} /* 表格单元格 */
   table.tbl th{color:var(--gold); background:#1f1f2b;} /* 表头金色加浅底 */
