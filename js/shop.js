@@ -41,7 +41,8 @@ function renderBag(){ // 渲染背包/装备界面
   const slotName = {weapon:"武器", armor:"铠甲", boots:"鞋子"}; // 槽位中文名
   const eq = []; // 已装备行数组
   for(const slot in p.equip){ // 遍历三个装备槽
-    eq.push(`<div class="item-row"><span><b>${slotName[slot]}</b>：${eqLabel(slot)}</span></div>`); // 生成已装备行
+    const unBtn = p.equip[slot] ? `<button class="btn small" onclick="unequip('${slot}')">卸下</button>` : ""; // 已装备时显示卸下按钮
+    eq.push(`<div class="item-row"><span><b>${slotName[slot]}</b>：${eqLabel(slot)}</span><span>${unBtn}</span></div>`); // 生成已装备行（右侧带卸下按钮）
   }
   const rows = p.items.map((it,i)=>{ // 遍历背包物品
     const def = ITEMS[it.id]; // 物品定义
@@ -52,9 +53,10 @@ function renderBag(){ // 渲染背包/装备界面
       const curAf = (p.equipAffix && p.equipAffix[def.slot]) || null; // 当前装备词条
       const sameId = curId === it.id; // 与已装备是同款
       const sameAll = sameId && curAf === (it.affix || null); // 同款且词条也一致
-      act = sameAll ? `<span class="muted">已装备</span>` : `<button class="btn small" onclick="equip(${i})">${sameId ? "替换" : "装备"}</button>`; // 完全同款标“已装备”，同款不同词条标“替换”
+      const eqBtn = sameAll ? `<span class="muted">已装备</span>` : `<button class="btn small" onclick="equip(${i})">${sameId ? "替换" : "装备"}</button>`; // 完全同款标“已装备”，同款不同词条标“替换”
+      act = `${eqBtn}<button class="btn small" onclick="sellItem(${i})">出售</button>`; // 装备可穿戴/替换 + 出售
     } else if(def.kind==="petequip"){ // 召唤兽装备
-      act = `<button class="btn small" onclick="equipPetGear(${i})">给宠装备</button>`;
+      act = `<button class="btn small" onclick="equipPetGear(${i})">给宠装备</button><button class="btn small" onclick="sellItem(${i})">出售</button>`; // 给宠装备 + 出售
     } else if(def.kind==="book"){ // 兽诀/技能书
       const gao = BOOK_GAO[it.id]; // 对应的高级书 ID
       const craft = gao && it.qty>=2 ? `<button class="btn small gold" onclick="craftBook(${i})">合成高级</button>` : ""; // 可合成时显示按钮
@@ -89,6 +91,43 @@ function sellMaterials(){ // 出售背包中所有普通材料
   p.gold += total; // 加金币
   sfx("gold"); // 金币音效
   log(`<span class="c-gold">出售材料 ×${cnt}，获得 ${total} 金币。</span>`); // 日志
+  renderBag(); // 刷新背包
+  renderMain(); // 刷新主界面
+}
+
+function unequip(slot){ // 卸下某槽位的装备放回背包
+  const p = G.player; // 当前玩家
+  if(!p.equip[slot]) return; // 该槽位为空则返回
+  const id = p.equip[slot]; // 装备 ID
+  const def = ITEMS[id]; // 装备定义
+  if(!p.equipAffix) p.equipAffix = {weapon:null, armor:null, boots:null}; // 旧存档兜底补词条字段
+  const af = p.equipAffix[slot] || null; // 原装备词条
+  if(af) p.items.push({id, qty:1, affix:af}); // 带词条的装备单独回包
+  else addItem(id, 1); // 无词条装备叠加入包
+  p.equip[slot] = null; // 清空该槽位
+  p.equipAffix[slot] = null; // 清空词条
+  if(p.plus) p.plus[slot] = 0; // 强化等级随卸下清空
+  if(p.reforge) p.reforge[slot] = null; // 洗炼属性随卸下清空
+  sfx("click"); // 操作音效
+  log(`<span class="c-info">卸下了 ${def.name}${af ? `（词条：${affixText(af)}）` : ""}。</span>`); // 日志
+  autosave(); // 自动存档
+  renderBag(); // 刷新背包
+  renderMain(); // 刷新主界面
+}
+
+function sellItem(idx){ // 出售背包中第 idx 件物品（按售价 50% 回收）
+  const p = G.player; // 当前玩家
+  const it = p.items[idx]; // 该物品条目
+  if(!it) return; // 不存在则返回
+  const def = ITEMS[it.id]; // 物品定义
+  const price = Math.max(1, Math.round((def.price || 20) * 0.5)); // 单件回收价：售价的一半
+  if(!confirm(`出售 ${def.name}${it.affix ? `（词条：${affixText(it.affix)}）` : ""} ×1，获得 ${price} 金币，确定？`)) return; // 二次确认
+  it.qty--; // 数量 -1
+  if(it.qty <= 0) p.items.splice(idx, 1); // 用完移除条目
+  p.gold += price; // 加金币
+  sfx("gold"); // 金币音效
+  log(`<span class="c-gold">出售了 ${def.name}，获得 ${price} 金币。</span>`); // 日志
+  autosave(); // 自动存档
   renderBag(); // 刷新背包
   renderMain(); // 刷新主界面
 }
