@@ -38,9 +38,9 @@ function eqLabel(slot){ // 生成某装备槽的展示文本（含强化/洗炼/
   if(!id) return "无"; // 未装备
   const plus = (p.plus&&p.plus[slot])||0; // 强化等级
   const rf = p.reforge && p.reforge[slot]; // 洗炼属性
-  const rfTag = rf ? ` <span class="tag" style="background:#3a2a6a;">洗</span>` : ""; // 洗炼标记
+  const rfTag = rf ? ` <span class="tag" style="background:#3a2a6a;">洗炼 ${affixText(rf)}</span>` : ""; // 洗炼标记（显示属性与数值）
   const af = p.equipAffix && p.equipAffix[slot]; // 装备词条
-  const afTag = af ? ` <span class="tag" style="background:#2a5a3a;">词条</span>` : ""; // 词条标记
+  const afTag = af ? ` <span class="tag" style="background:#2a5a3a;">词条 ${affixText(af)}</span>` : ""; // 词条标记（显示属性与数值）
   return ITEMS[id].name + (plus>0 ? ` <span class="tag plus">+${plus}</span>` : "") + rfTag + afTag; // 拼接展示文本
 }
 
