@@ -124,13 +124,11 @@
   #battle-targets > .muted{margin-bottom:4px;} /* 选择提示文字下边距 */
   #screen-battle .row > .col{min-width:260px;} /* 指令区与战况区最小宽度，窄屏自动换行 */
 
-  /* ===== 打坐恢复进度面板 ===== */
-  .rest-panel{margin-top:10px; border-color:#3a6a4a;} /* 恢复面板：绿色边框 */
-  .rest-panel h2{border-left-color:var(--green); color:#9fe0a8;} /* 标题绿色 */
-  .rest-bar{height:16px; margin:8px 0 2px; border:1px solid #2f5a3a; background:#111; border-radius:8px; overflow:hidden;} /* 恢复进度条底槽 */
-  .rest-bar>div{height:100%; width:0; border-radius:7px; /* 恢复进度填充 */
-    background:linear-gradient(90deg,#2f8a4a,#7ce08a); /* 绿色渐变 */
-    transition:width .12s linear; box-shadow:0 0 10px rgba(124,224,138,.45);} /* 平滑推进 + 微光 */
+  /* ===== 打坐恢复进度（内嵌在按钮上） ===== */
+  .rest-btn{position:relative; overflow:hidden; background:#1f1f2b; border-color:#3a8a5a; color:#d8f5dd; opacity:1 !important; cursor:default;} /* 恢复中按钮：绿色边框、保持不透明 */
+  .rest-btn-fill{position:absolute; left:0; top:0; bottom:0; width:0; /* 进度填充层 */
+    background:linear-gradient(90deg,#2f8a4a,#7ce08a); transition:width .12s linear; box-shadow:0 0 10px rgba(124,224,138,.45);} /* 绿色渐变、平滑推进 */
+  .rest-btn-text{position:relative; z-index:1;} /* 文字浮在进度层之上 */
 
   /* ===== 顶部临时提示条（战斗胜负等） ===== */
   #toast{position:fixed; left:50%; top:22px; transform:translateX(-50%) translateY(-8px); z-index:999; /* 固定在屏幕顶部居中 */
