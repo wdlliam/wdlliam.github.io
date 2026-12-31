@@ -69,6 +69,7 @@ function startArenaBattle(){ // 进入竞技场下一轮战斗
   sfx("skill"); // 技能音效
   blog(`<span class="c-sys">竞技场第 ${r} 轮！对手：${enemies.map(x=>x.name).join("、")}</span>`); // 战斗日志
   renderBattle(); // 渲染战斗
+  if(AUTO_BATTLE) scheduleAuto(); // 自动战斗则安排出手（与 startBattle 保持一致）
 }
 
 function useBook(idx){ // 使用兽诀给出战宠物学技能（打书）
