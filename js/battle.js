@@ -47,7 +47,7 @@ function autoPick(){ // AI 自动选择本回合行动
   const weakest = arr => arr.reduce((a,b)=>a.hp/a.mhp<=b.hp/b.mhp?a:b); // 找血量比例最低的单位
   // 玩家濒危：优先嗑血药
   if(bu && bu.hp/bu.mhp < 0.35){ // 血量低于 35%
-    const pot = p.items.find(it=>ITEMS[it.id].kind==="potion" && ITEMS[it.id].eff && ITEMS[it.id].eff.hp && it.qty>0); // 找可用回血药
+    const pot = p.items.find(it=>ITEMS[it.id] && ITEMS[it.id].kind==="potion" && ITEMS[it.id].eff && ITEMS[it.id].eff.hp && it.qty>0); // 找可用回血药（防御无效物品 ID）
     if(pot) return { kind:"item", itemId:pot.id, targetIdx:B.team.indexOf(bu) }; // 吃药
   }
   // 队友濒危且有治疗技能：奶最残血的队友
