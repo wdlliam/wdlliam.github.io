@@ -84,7 +84,9 @@ function renderMain(){ // 渲染主界面（角色面板 + 操作按钮 + 地图
       <div class="group-title">探索</div>
       <div class="action-grid">
         <button class="btn primary span2" onclick="explore()">探索当前地图</button>
-        <button class="btn span2" ${_restState ? "disabled" : ""} onclick="rest()">${_restState ? "打坐恢复中……" : "打坐休息（回满）"}</button>
+        ${_restState
+          ? `<button class="btn span2 rest-btn" disabled onclick="rest()"><span class="rest-btn-fill" id="rest-fill" style="width:${Math.round(restProgress()*100)}%"></span><span class="rest-btn-text" id="rest-text">打坐恢复中… ${Math.round(restProgress()*100)}%</span></button>`
+          : `<button class="btn span2" onclick="rest()">打坐休息（回满）</button>`}
       </div>
     </div>
     <div class="action-group">
@@ -212,20 +214,21 @@ function explore(){ // 探索当前地图（随机遇怪/捡钱/空手）
 
 const REST_DURATION = 4000; // 打坐恢复总时长（毫秒）
 
-function updateRestUI(k){ // 更新打坐恢复进度条与文字（k: 0~1）
-  const fill = $("rest-fill"); // 进度条填充
-  const txt = $("rest-text"); // 进度文字
+function restProgress(){ // 计算当前打坐恢复进度（0~1）
+  return _restState ? Math.min(1, (Date.now() - _restState.t0) / _restState.dur) : 0; // 无恢复状态返回 0
+}
+
+function updateRestUI(k){ // 更新按钮内的恢复进度与文字（k: 0~1）
+  const fill = $("rest-fill"); // 按钮内进度填充层
+  const txt = $("rest-text"); // 按钮内进度文字
   const pct = Math.round(k * 100); // 百分比
-  if(fill) fill.style.width = pct + "%"; // 更新进度条宽度
-  if(txt) txt.textContent = k >= 1 ? "运功完毕，状态已回满！" : `正在运功疗伤…… ${pct}%`; // 更新文字
+  if(fill) fill.style.width = pct + "%"; // 更新填充宽度
+  if(txt) txt.textContent = k >= 1 ? "恢复完毕！" : `打坐恢复中… ${pct}%`; // 更新文字
 }
 
 function cancelRest(){ // 取消打坐恢复（进入战斗/离开主界面时调用）
   if(_restTimer){ clearInterval(_restTimer); _restTimer = null; } // 停止定时器
   _restState = null; // 清空恢复状态
-  const panel = $("rest-panel"); // 恢复面板
-  if(panel) panel.style.display = "none"; // 隐藏面板
-  updateRestUI(0); // 重置进度条
 }
 
 function rest(){ // 打坐休息：显示进度条，随时间慢慢恢复全队气血法力
@@ -240,10 +243,8 @@ function rest(){ // 打坐休息：显示进度条，随时间慢慢恢复全队
   _restState = { t0: Date.now(), dur: REST_DURATION, hp: p.hp, mp: p.mp, pets: p.pets.map(pt => pt.hp) }; // 记录起始状态
   sfx("heal"); // 治疗音效
   log(`<span class="c-heal">你盘膝打坐，开始运功恢复……</span>`); // 日志
-  const panel = $("rest-panel"); // 恢复面板
-  if(panel) panel.style.display = ""; // 显示进度面板
-  updateRestUI(0); // 初始化进度条
-  renderMain(); // 刷新主界面（打坐按钮置灰）
+  renderMain(); // 刷新主界面（按钮内嵌进度条）
+  updateRestUI(0); // 初始化按钮内进度
   _restTimer = setInterval(() => { // 每 100ms 推进恢复进度
     if(!G.player || !_restState){ cancelRest(); return; } // 状态丢失则清理
     const k = Math.min(1, (Date.now() - _restState.t0) / _restState.dur); // 进度 0~1
@@ -252,18 +253,14 @@ function rest(){ // 打坐休息：显示进度条，随时间慢慢恢复全队
     pp.hp = Math.round(st.hp + (e.hp - st.hp) * k); // 气血按进度线性恢复
     pp.mp = Math.round(st.mp + (e.mp - st.mp) * k); // 法力按进度线性恢复
     pp.pets.forEach((pt, i) => { if(i < st.pets.length) pt.hp = Math.round(st.pets[i] + (pt.mhp - st.pets[i]) * k); }); // 宠物气血按进度恢复
-    updateRestUI(k); // 更新进度条
-    renderMain(); // 刷新主界面数值
+    renderMain(); // 刷新主界面数值（按钮进度同步渲染）
+    updateRestUI(k); // 更新按钮内进度与文字
     if(k >= 1){ // 恢复完成
       clearInterval(_restTimer); _restTimer = null; // 停止定时器
       _restState = null; // 结束恢复状态
-      updateRestUI(1); // 进度条停在 100%
       autosave(); // 自动存档
       log(`<span class="c-heal">打坐完毕，全队气血与法力恢复满了。</span>`); // 日志
-      renderMain(); // 刷新主界面
-      setTimeout(() => { // 1 秒后隐藏进度面板
-        if(!_restState){ const pn = $("rest-panel"); if(pn) pn.style.display = "none"; updateRestUI(0); } // 仅在没有新恢复时隐藏
-      }, 1000);
+      renderMain(); // 刷新主界面（按钮恢复为「打坐休息」）
     }
   }, 100);
 }
